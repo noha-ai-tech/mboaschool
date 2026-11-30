@@ -17,6 +17,11 @@ body {
   font-family: var(--font-manrope), sans-serif;
 }
 
+.hero-search :is(input, select, button):focus-visible {
+  outline: 3px solid #12543f;
+  outline-offset: 3px;
+}
+
 /* Écoles237 — fondations réservées à l'administration scolaire. */
 .school-admin-theme {
   --school-admin-primary: #075f3b;

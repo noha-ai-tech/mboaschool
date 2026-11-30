@@ -62,10 +62,11 @@ export function HeroSearch({
   const iconCls = dark ? "text-[#12543F]" : "text-text-secondary";
 
   return (
-    <div className="w-full flex flex-col gap-3">
+    <div className="hero-search w-full flex flex-col gap-3">
       <div className={`relative flex items-center gap-2.5 rounded-xl px-4 h-12 focus-within:border-white/40 transition-colors duration-base ${fieldCls}`}>
         <Search size={18} className={`shrink-0 ${iconCls}`} />
         <input
+          aria-label="Rechercher par nom, ville ou niveau"
           className="bg-transparent outline-none text-base flex-1 min-w-0 placeholder:inherit"
           placeholder="Nom, ville, niveau…"
           value={query}
