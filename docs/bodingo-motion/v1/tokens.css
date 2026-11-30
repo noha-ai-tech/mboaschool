@@ -1,0 +1,21 @@
+:root {
+  --bodingo-forest: #14231E;
+  --bodingo-mint: #BCE5CF;
+  --bodingo-ivory: #F3F4EF;
+  --bodingo-sand: #E9CEAB;
+  --bodingo-sky: #C9D5ED;
+  --bodingo-obsidian: #101412;
+  --bodingo-radius-card: 16px;
+  --bodingo-radius-control: 10px;
+  --bodingo-motion-fast: 150ms;
+  --bodingo-motion-normal: 250ms;
+  --bodingo-motion-panel: 350ms;
+  --bodingo-motion-ease: cubic-bezier(.2,.8,.2,1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --bodingo-motion-fast: 0ms;
+    --bodingo-motion-normal: 0ms;
+    --bodingo-motion-panel: 0ms;
+  }
+}

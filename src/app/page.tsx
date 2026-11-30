@@ -581,49 +581,31 @@ export default function HomePage() {
           hero (même ordre que la maquette). */}
       <AnnouncementTicker items={tickerItems} />
 
-      {/* ── HERO PLEIN CADRE ─────────────────────────────────────────────
-          Photos réelles de la plateforme en fond, dégradé vert de lisibilité
-          côté texte, carte de recherche flottante au fond flouté (verre
-          dépoli) posée par-dessus — reprend la maquette de référence tout en
-          gardant exactement les mêmes champs/état/logique de recherche
-          qu'avant (aucun champ région/département n'existe dans la vraie
-          recherche : catégorie + ville + rayon + géolocalisation). */}
-      <section className="relative">
-        <div className="max-w-[1500px] mx-auto px-[18px] pt-4 pb-3">
-          <div className="relative overflow-hidden rounded-[28px] shadow-[0_24px_60px_-24px_rgba(11,59,46,0.45)] min-h-[500px] lg:min-h-[560px]">
-            <div className="absolute inset-0">
-              <HeroPhotoCard photos={heroPhotos} variant="background" />
-            </div>
-
-            <div className="relative z-[5] flex items-center min-h-[500px] lg:min-h-[560px] px-6 py-7 sm:px-10 sm:py-8 lg:px-14 lg:py-10">
-              <div className="w-full max-w-[520px]">
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-medium tracking-[0.01em] text-white mb-5">
-                  <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#F2AE1F]" />
+      {/* Renaissance — accueil public lumineux. La carte photo, les filtres,
+          le chargement des données et la navigation de recherche restent les
+          composants existants. Aucun indicateur fictif. */}
+      <section className="relative" aria-labelledby="ecoles-hero-title">
+        <div className="max-w-[1500px] mx-auto px-[18px] pt-5 pb-5 sm:pt-7">
+          <div className="relative rounded-[28px] border border-[#DFE8DE] bg-gradient-to-br from-[#FFFFFF] via-[#F4F8F2] to-[#E4F0E8] shadow-[0_24px_60px_-38px_rgba(11,59,46,0.35)] p-5 sm:p-8 lg:p-10">
+            <div className="grid gap-7 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:gap-10 lg:items-stretch">
+              <div className="min-w-0 flex flex-col justify-center">
+                <span className="self-start inline-flex items-center gap-2 rounded-full border border-[#CFE3D6] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#12543F] mb-4">
+                  <span aria-hidden="true" className="w-2 h-2 rounded-full bg-[#1F8A5D]" />
                   {loading
                     ? "Annuaire scolaire du Cameroun"
                     : `${stats.establishments.toLocaleString("fr-FR")} établissement${stats.establishments !== 1 ? "s" : ""} référencé${stats.establishments !== 1 ? "s" : ""} dans tout le Cameroun`}
                 </span>
-
-                <h1 className="font-[family-name:var(--font-jakarta)] text-[30px] sm:text-[36px] lg:text-[40px] leading-[1.15] font-semibold text-white tracking-[-0.035em]">
-                  Le portail vers l&apos;éducation au Cameroun
+                <h1 id="ecoles-hero-title" className="font-[family-name:var(--font-jakarta)] text-[34px] sm:text-[44px] xl:text-[54px] leading-[1.08] font-extrabold text-[#132019] tracking-[-0.045em]">
+                  Le portail vers <span className="text-[#12543F]">l&apos;éducation</span> au Cameroun.
                 </h1>
-
-                <div className="relative rounded-[20px] overflow-hidden mt-6 max-w-[440px] shadow-[0_20px_44px_-16px_rgba(0,0,0,0.5)]">
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-cover bg-center blur-[18px] scale-110 brightness-75"
-                    style={heroPhotos[0] ? { backgroundImage: `url(${heroPhotos[0].url})` } : undefined}
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-[linear-gradient(155deg,rgba(11,59,46,0.86)_0%,rgba(6,37,27,0.92)_100%)]"
-                  />
-                  <div className="relative p-5">
-                    <p className="flex items-center gap-2 text-[13px] font-bold text-white mb-4">
-                      <Search size={14} className="text-[#F2AE1F]" />
-                      Rechercher un établissement
-                    </p>
-                    <HeroSearch
+                <p className="mt-3 text-sm sm:text-base text-[#53685B] leading-relaxed max-w-[540px]">
+                  Retrouvez les établissements, comparez les offres et préparez votre prochaine inscription.
+                </p>
+                <div className="relative rounded-[20px] mt-6 max-w-[550px] border border-[#D8E6DB] bg-white p-4 sm:p-5 shadow-[0_12px_32px_-20px_rgba(11,59,46,0.32)]">
+                  <p className="flex items-center gap-2 text-sm font-bold text-[#12543F] mb-4">
+                    <Search size={17} className="text-[#1F8A5D]" /> Rechercher un établissement
+                  </p>
+                  <HeroSearch
                       query={query}
                       onQueryChange={setQuery}
                       activeCategory={activeCategory}
@@ -640,33 +622,31 @@ export default function HomePage() {
                       onLocate={handleLocationToggle}
                       locating={locating}
                       onSearch={() => goToRecherche()}
-                      tone="dark"
+                      tone="light"
                     />
-                    {locationError && <p className="text-xs text-white/60 mt-2.5">{locationError}</p>}
+                  {locationError && <p role="alert" className="text-xs text-[#8A2633] mt-2.5">{locationError}</p>}
+                </div>
+              </div>
+              <div className="min-w-0 flex flex-col gap-3">
+                <div className="relative flex-1 min-h-[300px] sm:min-h-[360px] lg:min-h-[420px] rounded-[24px] bg-[#0B3B2E] p-1.5 border border-white shadow-[0_20px_45px_-22px_rgba(11,59,46,0.45)]">
+                  <div className="absolute inset-1.5 overflow-hidden rounded-[19px]">
+                    <HeroPhotoCard photos={heroPhotos} variant="card" />
                   </div>
                 </div>
-
-                <div className="flex items-center gap-6 sm:gap-9 flex-wrap mt-7">
-                  <div>
-                    <p className="font-[family-name:var(--font-jakarta)] text-[28px] font-semibold text-white leading-none tracking-[-0.04em] tabular-nums">
-                      {loading ? "—" : stats.establishments.toLocaleString("fr-FR")}
-                    </p>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-white/60 mt-1">Établissements</p>
-                  </div>
-                  <span aria-hidden="true" className="hidden sm:block w-px h-9 bg-white/20" />
-                  <div>
-                    <p className="font-[family-name:var(--font-jakarta)] text-[28px] font-semibold text-white leading-none tracking-[-0.04em] tabular-nums">
-                      {loading ? "—" : stats.regions.toLocaleString("fr-FR")}
-                    </p>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-white/60 mt-1">Régions couvertes</p>
-                  </div>
-                  <span aria-hidden="true" className="hidden sm:block w-px h-9 bg-white/20" />
-                  <div>
-                    <p className="font-[family-name:var(--font-jakarta)] text-[28px] font-semibold text-white leading-none tracking-[-0.04em] tabular-nums">
-                      {loading ? "—" : stats.cities.toLocaleString("fr-FR")}
-                    </p>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-white/60 mt-1">Villes couvertes</p>
-                  </div>
+                <div className="grid grid-cols-3 gap-2 sm:gap-3" aria-label="Couverture du réseau scolaire">
+                  {[
+                    { value: stats.establishments, label: "Établissements", Icon: Building2, color: "bg-[#E7F5EC]" },
+                    { value: stats.regions, label: "Régions couvertes", Icon: MapIcon, color: "bg-[#F8EFDE]" },
+                    { value: stats.cities, label: "Villes couvertes", Icon: MapPin, color: "bg-[#E8EFF8]" },
+                  ].map(({ value, label, Icon, color }) => (
+                    <div key={label} className={`min-w-0 rounded-[16px] border border-white p-3 sm:p-4 ${color}`}>
+                      <Icon size={19} className="text-[#12543F] mb-2" aria-hidden="true" />
+                      <p className="text-[22px] sm:text-[28px] font-bold text-[#132019] leading-none tracking-[-0.04em] tabular-nums">
+                        {loading ? "—" : value.toLocaleString("fr-FR")}
+                      </p>
+                      <p className="text-[10px] sm:text-xs font-semibold text-[#53685B] leading-tight mt-1.5 break-words">{label}</p>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
