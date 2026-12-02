@@ -14,6 +14,7 @@ import { supabase } from "@/lib/supabase";
 import { usePlatformAdmin } from "@/lib/platform/usePlatformAdmin";
 import { can, ADMIN_ROLE_LABELS, type PlatformPermission } from "@/lib/platform/permissions";
 import { Logo } from "@/components/branding/Logo";
+import { useAdminTheme } from "@/lib/useAdminTheme";
 import {
   useSidebarState,
   SidebarShell,
@@ -41,6 +42,8 @@ import {
   ChevronDown,
   Database,
   FilePlus2,
+  Sun,
+  Moon,
 } from "lucide-react";
 
 type NavItem = { href: string; label: string; icon: React.ElementType; permission?: PlatformPermission };
@@ -162,6 +165,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
+  const { theme, toggleTheme } = useAdminTheme();
   const { collapsed, toggle, hydrated } = useSidebarState();
   const effectiveCollapsed = hydrated && collapsed;
 
@@ -250,7 +254,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   };
 
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="bodingo-admin-shell min-h-screen flex" data-admin-theme={theme}>
       <div
         className="hidden lg:flex shrink-0 fixed inset-y-0 left-0 z-40 h-[100dvh] transition-[width] duration-200 ease-out"
         style={{ width: effectiveCollapsed ? SIDEBAR_WIDTH_COLLAPSED : SIDEBAR_WIDTH_EXPANDED }}
@@ -275,7 +279,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           effectiveCollapsed ? "lg:ml-[76px]" : "lg:ml-[288px]"
         }`}
       >
-        <header className="flex items-center gap-4 px-5 h-16 bg-white border-b border-border">
+        <header className="bodingo-admin-topbar flex items-center gap-4 px-5 h-16 bg-white border-b border-border">
           <button onClick={() => setMobileOpen(true)} className="lg:hidden shrink-0" aria-label="Menu">
             <Menu size={22} />
           </button>
@@ -283,6 +287,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <div className="hidden sm:flex flex-1">
             <GlobalSearch />
           </div>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Activer le mode jour" : "Activer le mode nuit"}
+            title={theme === "dark" ? "Mode jour" : "Mode nuit"}
+            className="bodingo-theme-toggle grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-border bg-white text-text-primary transition-colors"
+          >
+            {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+          </button>
 
           <div className="relative ml-auto shrink-0">
             <button
@@ -318,8 +332,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         </header>
 
-        <main className="flex-1 p-6 lg:p-8">
-          <div className="max-w-6xl">{children}</div>
+        <main className="bodingo-admin-main flex-1 p-6 lg:p-8">
+          <div className="w-full max-w-[1500px]">{children}</div>
         </main>
       </div>
     </div>

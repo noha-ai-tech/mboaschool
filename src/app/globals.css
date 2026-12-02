@@ -173,3 +173,215 @@ body {
   background-color: rgba(255, 255, 255, 0.22);
 }
 
+/* Bodingo Motion Liquid — shared administrative canvas (Super Admin first). */
+.bodingo-admin-shell {
+  --admin-forest: #14231e;
+  --admin-mint: #bce5cf;
+  --admin-ivory: #f3f4ef;
+  --admin-emerald: #079b65;
+  --admin-obsidian: #101412;
+  --admin-text: #15231d;
+  --admin-muted: #61736a;
+  --admin-glass: rgba(255, 255, 255, 0.78);
+  --admin-border: rgba(20, 65, 48, 0.11);
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  color: var(--admin-text);
+  background:
+    radial-gradient(ellipse at 80% -10%, rgba(188, 229, 207, 0.8), transparent 38%),
+    radial-gradient(ellipse at 4% 100%, rgba(7, 155, 101, 0.1), transparent 32%),
+    #f3f4ef;
+  transition: color 250ms cubic-bezier(.2,.8,.2,1), background-color 250ms cubic-bezier(.2,.8,.2,1);
+}
+
+.bodingo-admin-shell[data-admin-theme="dark"] {
+  --admin-text: #eef8f2;
+  --admin-muted: #a2b8ac;
+  --admin-glass: rgba(15, 34, 31, 0.82);
+  --admin-border: rgba(188, 229, 207, 0.17);
+  background:
+    radial-gradient(ellipse at 72% -12%, rgba(7, 155, 101, 0.28), transparent 36%),
+    radial-gradient(ellipse at 20% 0%, rgba(100, 52, 181, 0.22), transparent 34%),
+    radial-gradient(ellipse at 95% 76%, rgba(13, 100, 84, 0.22), transparent 34%),
+    #081613;
+}
+
+.bodingo-admin-shell .bodingo-admin-topbar {
+  position: sticky;
+  top: 12px;
+  z-index: 30;
+  height: 64px;
+  margin: 12px 20px 0;
+  border: 1px solid var(--admin-border);
+  border-radius: 20px;
+  background: var(--admin-glass);
+  color: var(--admin-text);
+  box-shadow: 0 14px 36px rgba(20, 45, 34, 0.09), inset 0 1px rgba(255,255,255,.65);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+}
+
+.bodingo-admin-shell[data-admin-theme="dark"] .bodingo-admin-topbar {
+  box-shadow: 0 16px 40px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.08);
+}
+
+.bodingo-admin-shell .bodingo-admin-main { color: var(--admin-text); }
+.bodingo-admin-shell .bodingo-theme-toggle { background: var(--admin-glass); color: var(--admin-text); }
+.bodingo-admin-shell .bodingo-theme-toggle:hover { border-color: #079b65; color: #079b65; }
+
+/* Existing admin pages keep their data, interactions and route components;
+   these scoped surface rules apply the shared liquid treatment to their cards. */
+.bodingo-admin-shell .bg-white {
+  border-color: var(--admin-border) !important;
+  background-color: var(--admin-glass) !important;
+  box-shadow: 0 14px 36px rgba(20, 45, 34, 0.075), inset 0 1px rgba(255,255,255,.48);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+}
+
+.bodingo-admin-shell[data-admin-theme="dark"] .bg-white {
+  box-shadow: 0 18px 42px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.07);
+}
+
+.bodingo-admin-shell[data-admin-theme="dark"] .text-text-primary,
+.bodingo-admin-shell[data-admin-theme="dark"] .text-slate-900,
+.bodingo-admin-shell[data-admin-theme="dark"] .text-slate-800,
+.bodingo-admin-shell[data-admin-theme="dark"] .text-slate-700,
+.bodingo-admin-shell[data-admin-theme="dark"] .text-slate-600 { color: #eef8f2 !important; }
+.bodingo-admin-shell[data-admin-theme="dark"] .text-slate-500,
+.bodingo-admin-shell[data-admin-theme="dark"] .text-slate-400 { color: #a2b8ac !important; }
+.bodingo-admin-shell[data-admin-theme="dark"] .border-border,
+.bodingo-admin-shell[data-admin-theme="dark"] .border-slate-100,
+.bodingo-admin-shell[data-admin-theme="dark"] .border-slate-200 { border-color: var(--admin-border) !important; }
+.bodingo-admin-shell[data-admin-theme="dark"] .bg-slate-50,
+.bodingo-admin-shell[data-admin-theme="dark"] .bg-slate-100 { background-color: rgba(188,229,207,.08) !important; }
+.bodingo-admin-shell[data-admin-theme="dark"] input,
+.bodingo-admin-shell[data-admin-theme="dark"] select { color: #eef8f2; }
+.bodingo-admin-shell[data-admin-theme="dark"] input::placeholder { color: #a2b8ac; }
+
+.liquid-chart-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 6px 9px;
+  color: #718078;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+.liquid-chart-legend.is-active { color: #19352a; background: rgba(188,229,207,.32); border-color: rgba(7,155,101,.12); }
+.liquid-chart-dot { display: inline-block; width: 9px; height: 9px; flex: 0 0 9px; border-radius: 999px; }
+.liquid-chart-dot.schools { background: #079b65; }
+.liquid-chart-dot.subscriptions { background: #a855f7; }
+.liquid-chart-svg { display: block; min-height: 210px; overflow: visible; }
+.liquid-chart-grid { stroke: rgba(97,115,106,.16); stroke-width: 1; }
+.liquid-chart-label { fill: #718078; font-size: 11px; }
+.liquid-chart-line { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.liquid-chart-line.schools { stroke: #079b65; }
+.liquid-chart-line.subscriptions { stroke: #a855f7; }
+.liquid-chart-point { stroke: white; stroke-width: 2.5; }
+.liquid-chart-point.schools { fill: #079b65; }
+.liquid-chart-point.subscriptions { fill: #a855f7; }
+.liquid-chart-readout { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; min-height: 38px; margin-top: 6px; padding: 8px 12px; border: 1px solid var(--admin-border); border-radius: 12px; color: var(--admin-muted); font-size: 12px; }
+.liquid-chart-readout strong { margin-right: 2px; color: var(--admin-text); }
+.liquid-chart-readout span { display: inline-flex; align-items: center; gap: 6px; }
+.bodingo-admin-shell[data-admin-theme="dark"] .liquid-chart-legend { color: #a2b8ac; }
+.bodingo-admin-shell[data-admin-theme="dark"] .liquid-chart-legend.is-active { color: #e7f6ed; background: rgba(188,229,207,.11); border-color: var(--admin-border); }
+.bodingo-admin-shell[data-admin-theme="dark"] .liquid-chart-grid { stroke: rgba(188,229,207,.14); }
+.bodingo-admin-shell[data-admin-theme="dark"] .liquid-chart-label { fill: #a2b8ac; }
+.bodingo-admin-shell[data-admin-theme="dark"] .liquid-chart-point { stroke: #10201b; }
+
+/* The school dashboard uses semantic school-admin tokens in its existing
+   reusable cards. Rebind those tokens to the same liquid surface system. */
+.school-admin-theme {
+  --school-admin-surface: rgba(255, 255, 255, 0.78);
+  --school-admin-surface-muted: rgba(255, 255, 255, 0.48);
+  --school-admin-border: rgba(20, 65, 48, 0.12);
+}
+.school-admin-theme [class*="school-admin-radius-card"] {
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  box-shadow: 0 14px 36px rgba(20,45,34,.07), inset 0 1px rgba(255,255,255,.46);
+}
+.school-admin-theme .school-admin-sidebar {
+  border-right: 1px solid rgba(20,65,48,.1);
+  background: rgba(255,255,255,.84);
+  color: #14231e;
+  box-shadow: 12px 0 40px rgba(20,45,34,.06);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+}
+.school-admin-theme .school-admin-sidebar .text-white { color: #14231e !important; }
+.school-admin-theme .school-admin-sidebar .text-slate-300,
+.school-admin-theme .school-admin-sidebar .text-slate-400 { color: #61736a !important; }
+.school-admin-theme .school-admin-sidebar .text-slate-500 { color: #53685b !important; }
+.school-admin-theme .school-admin-sidebar [class~="border-white/10"] { border-color: rgba(20,65,48,.12) !important; }
+.school-admin-theme .school-admin-sidebar a[aria-current="page"] {
+  background: rgba(188,229,207,.58);
+  color: #14231e;
+  box-shadow: inset 3px 0 0 #079b65;
+}
+.school-admin-theme .school-admin-sidebar a:not([aria-current="page"]) { color: #314b3e; }
+.school-admin-theme .school-admin-sidebar a:not([aria-current="page"]):hover { background: rgba(7,155,101,.08); color: #14231e; }
+.school-admin-theme .school-admin-sidebar select { border-color: rgba(20,65,48,.14); background: rgba(255,255,255,.75); color: #14231e; }
+.school-admin-theme[data-admin-theme="dark"] .school-admin-sidebar {
+  border-right-color: rgba(188,229,207,.14);
+  background: rgba(10,25,22,.94);
+  color: #eef8f2;
+  box-shadow: 12px 0 40px rgba(0,0,0,.2);
+}
+.school-admin-theme[data-admin-theme="dark"] .school-admin-sidebar .text-white { color: #eef8f2 !important; }
+.school-admin-theme[data-admin-theme="dark"] .school-admin-sidebar .text-slate-300 { color: #c5d7cc !important; }
+.school-admin-theme[data-admin-theme="dark"] .school-admin-sidebar .text-slate-400,
+.school-admin-theme[data-admin-theme="dark"] .school-admin-sidebar .text-slate-500 { color: #9ab0a3 !important; }
+.school-admin-theme[data-admin-theme="dark"] .school-admin-sidebar [class~="border-white/10"] { border-color: rgba(188,229,207,.14) !important; }
+.school-admin-theme[data-admin-theme="dark"] .school-admin-sidebar a[aria-current="page"] { background: rgba(7,155,101,.22); color: #eef8f2; box-shadow: inset 3px 0 0 #75d6a6; }
+.school-admin-theme[data-admin-theme="dark"] .school-admin-sidebar a:not([aria-current="page"]) { color: #c5d7cc; }
+.school-admin-theme[data-admin-theme="dark"] .school-admin-sidebar select { border-color: rgba(188,229,207,.16); background: rgba(188,229,207,.08); color: #eef8f2; }
+.school-admin-theme[data-admin-theme="dark"] {
+  --school-admin-primary: #75d6a6;
+  --school-admin-primary-strong: #bce5cf;
+  --school-admin-primary-soft: rgba(7, 155, 101, 0.18);
+  --school-admin-primary-soft-hover: rgba(7, 155, 101, 0.28);
+  --school-admin-background: #081613;
+  --school-admin-surface: rgba(15, 34, 31, 0.84);
+  --school-admin-surface-muted: rgba(188, 229, 207, 0.08);
+  --school-admin-border: rgba(188, 229, 207, 0.16);
+  --school-admin-border-strong: rgba(188, 229, 207, 0.25);
+  --school-admin-text: #eef8f2;
+  --school-admin-text-muted: #a2b8ac;
+  --school-admin-text-soft: #8ba397;
+  --school-admin-focus: #75d6a6;
+  --school-admin-focus-soft: rgba(117, 214, 166, 0.22);
+  --school-admin-warning-soft: rgba(245, 158, 11, 0.16);
+  --school-admin-warning-border: rgba(245, 158, 11, 0.32);
+  --school-admin-warning-text: #f6cf78;
+  --school-admin-success-soft: rgba(7, 155, 101, 0.16);
+  --school-admin-success-border: rgba(117, 214, 166, 0.3);
+  --school-admin-success-text: #bce5cf;
+  --school-admin-danger: #fb8181;
+  --school-admin-danger-strong: #ffaaaa;
+  --school-admin-danger-soft: rgba(220, 38, 38, 0.16);
+  --school-admin-danger-border: rgba(251, 129, 129, 0.3);
+  --school-admin-info: #9fc7ff;
+  --school-admin-info-soft: rgba(36, 91, 155, 0.18);
+  --school-admin-info-border: rgba(159, 199, 255, 0.3);
+  --school-admin-shadow-sm: 0 16px 38px rgba(0,0,0,.16);
+  --school-admin-shadow-md: 0 20px 48px rgba(0,0,0,.22);
+  --school-admin-shadow-lg: 0 24px 64px rgba(0,0,0,.3);
+}
+.school-admin-theme[data-admin-theme="dark"] [class*="school-admin-radius-card"] {
+  box-shadow: 0 18px 42px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.07);
+}
+
+@media (max-width: 639px) {
+  .bodingo-admin-shell .bodingo-admin-topbar { margin: 8px 10px 0; top: 8px; height: 58px; border-radius: 16px; }
+  .bodingo-admin-shell .bodingo-admin-main { padding: 18px 14px 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bodingo-admin-shell,
+  .bodingo-admin-shell * { transition-duration: .01ms !important; }
+}
+

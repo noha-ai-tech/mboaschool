@@ -7,7 +7,7 @@ import {
   BarChart3, Bell, BookOpen, Building2, CalendarDays, CheckCircle2,
   CircleDollarSign, ClipboardCheck, ClipboardList, Clock3, CreditCard,
   FileText, GraduationCap, ImageIcon, LayoutDashboard, LifeBuoy, Lock,
-  LogOut, Menu, MessageSquare, PanelsTopLeft, Settings, ShieldCheck, Users, X,
+  LogOut, Menu, MessageSquare, PanelsTopLeft, Settings, ShieldCheck, Sun, Moon, Users, X,
 } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Logo } from "@/components/branding/Logo";
@@ -18,6 +18,7 @@ import {
   SidebarShell, SidebarToggleButton, useSidebarState,
 } from "@/components/layout/CollapsibleSidebar";
 import { withEstablishmentQuery } from "@/lib/school/establishmentContext";
+import { useAdminTheme } from "@/lib/useAdminTheme";
 
 type NavigationItem = {
   href: string;
@@ -103,6 +104,7 @@ export function SchoolAdminShell({
   isPro, loading = false, userEmail, schoolSelector, onSignOut,
 }: Props) {
   const pathname = usePathname();
+  const { theme, toggleTheme } = useAdminTheme();
   const { collapsed, toggle, hydrated } = useSidebarState();
   const [mobileOpen, setMobileOpen] = useState(false);
   const effectiveCollapsed = hydrated && collapsed;
@@ -198,17 +200,22 @@ export function SchoolAdminShell({
     </>;
   }
 
-  return <div className="school-admin-theme flex min-h-screen bg-[var(--school-admin-background)] text-[var(--school-admin-text)]">
-    <div className="fixed inset-y-0 left-0 z-40 hidden h-[100dvh] shrink-0 transition-[width] duration-200 lg:flex" style={{ width: effectiveCollapsed ? SIDEBAR_WIDTH_COLLAPSED : SIDEBAR_WIDTH_EXPANDED }}><SidebarShell collapsed={effectiveCollapsed}><SidebarContent /></SidebarShell><SidebarToggleButton collapsed={effectiveCollapsed} onClick={toggle} /></div>
-    {mobileOpen && <div className="fixed inset-0 z-50 lg:hidden"><button type="button" className="absolute inset-0 bg-black/55" onClick={() => setMobileOpen(false)} aria-label="Fermer la navigation" tabIndex={-1} /><div id={drawerId} ref={drawerRef} role="dialog" aria-modal="true" aria-label="Navigation de l’administration scolaire" className="relative flex h-[100dvh] w-[min(88vw,320px)] flex-col bg-accent text-white shadow-elevation-3"><SidebarContent forceExpanded /></div></div>}
+  return <div className="bodingo-admin-shell school-admin-theme flex min-h-screen bg-[var(--school-admin-background)] text-[var(--school-admin-text)]" data-admin-theme={theme}>
+    <div className="fixed inset-y-0 left-0 z-40 hidden h-[100dvh] shrink-0 transition-[width] duration-200 lg:flex" style={{ width: effectiveCollapsed ? SIDEBAR_WIDTH_COLLAPSED : SIDEBAR_WIDTH_EXPANDED }}><SidebarShell className="school-admin-sidebar" collapsed={effectiveCollapsed}><SidebarContent /></SidebarShell><SidebarToggleButton collapsed={effectiveCollapsed} onClick={toggle} /></div>
+    {mobileOpen && <div className="fixed inset-0 z-50 lg:hidden"><button type="button" className="absolute inset-0 bg-black/55" onClick={() => setMobileOpen(false)} aria-label="Fermer la navigation" tabIndex={-1} /><div id={drawerId} ref={drawerRef} role="dialog" aria-modal="true" aria-label="Navigation de l'administration scolaire" className="school-admin-sidebar relative flex h-[100dvh] w-[min(88vw,320px)] flex-col bg-accent text-white shadow-elevation-3"><SidebarContent forceExpanded /></div></div>}
     <div ref={mainRef} className={`flex min-h-screen min-w-0 flex-1 flex-col transition-[margin-left] duration-200 ${effectiveCollapsed ? "lg:ml-[76px]" : "lg:ml-[288px]"}`}>
-      <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-white/95 px-4 backdrop-blur sm:px-6">
+      <header className="bodingo-admin-topbar sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-white/95 px-4 backdrop-blur sm:px-6">
         <button ref={menuButtonRef} type="button" onClick={() => setMobileOpen(true)} aria-label="Ouvrir la navigation" aria-expanded={mobileOpen} aria-controls={drawerId} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-700 hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 lg:hidden"><Menu size={21} aria-hidden="true" /></button>
         <div className="min-w-0 lg:hidden"><p className="truncate text-sm font-bold text-text-primary">{schoolName ?? "Administration scolaire"}</p><p className="text-[11px] font-medium text-emerald-700">Écoles237</p></div>
         <p className="hidden text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700 lg:block">Administration scolaire</p>
-        <div className="ml-auto flex items-center gap-1"><NotificationBell schoolId={schoolId} /><div className="hidden h-6 w-px bg-border sm:block" aria-hidden="true" />{userEmail && <span className="hidden max-w-56 truncate px-2 text-xs font-medium text-text-secondary md:block">{userEmail}</span>}</div>
+        <div className="ml-auto flex items-center gap-1">
+          <button type="button" onClick={toggleTheme} aria-label={theme === "dark" ? "Activer le mode jour" : "Activer le mode nuit"} title={theme === "dark" ? "Mode jour" : "Mode nuit"} className="bodingo-theme-toggle grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-border bg-white text-text-primary transition-colors">
+            {theme === "dark" ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+          </button>
+          <NotificationBell schoolId={schoolId} /><div className="hidden h-6 w-px bg-border sm:block" aria-hidden="true" />{userEmail && <span className="hidden max-w-56 truncate px-2 text-xs font-medium text-text-secondary md:block">{userEmail}</span>}
+        </div>
       </header>
-      <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+      <main className="bodingo-admin-main min-w-0 flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
     </div>
   </div>;
 }

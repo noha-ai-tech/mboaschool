@@ -22,9 +22,10 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import {
   ShieldCheck, School, CheckCircle2, Crown, ClipboardCheck, CreditCard,
-  LifeBuoy, AlertTriangle, Wallet, FileWarning, ArrowRight, TrendingUp,
+  LifeBuoy, AlertTriangle, Wallet, FileWarning, ArrowRight,
   MapPin, Users2, BarChart3, History,
 } from "lucide-react";
+import { PlatformGrowthChart } from "@/components/admin/PlatformGrowthChart";
 
 type Kpis = {
   schools: number;
@@ -148,9 +149,6 @@ export default function AdminDashboardPage() {
   ] : [];
 
   const totalSubs = Object.values(subsByPlan).reduce((a, b) => a + b, 0);
-  const maxSchools = Math.max(1, ...months.map((m) => m.schools));
-  const maxSubs = Math.max(1, ...months.map((m) => m.subs));
-
   return (
     <div>
       <div className="flex items-center gap-3 mb-8">
@@ -208,29 +206,10 @@ export default function AdminDashboardPage() {
 
         {/* Croissance */}
         <div className="lg:col-span-2 bg-white border border-border rounded-2xl p-6">
-          <p className="text-xs font-bold tracking-widest uppercase text-slate-400 mb-5 flex items-center gap-1.5">
-            <TrendingUp size={12} /> Évolution de la plateforme (6 derniers mois)
-          </p>
           {loading ? (
-            <div className="h-32 bg-slate-50 rounded animate-pulse" />
+            <div className="h-52 bg-slate-50 rounded-xl animate-pulse" aria-label="Chargement des tendances" />
           ) : (
-            <>
-              <div className="flex items-end gap-4 h-32">
-                {months.map((m) => (
-                  <div key={m.label} className="flex-1 flex flex-col items-center gap-1.5">
-                    <div className="w-full flex items-end gap-1 h-24">
-                      <div className="flex-1 bg-emerald-100 rounded-t" style={{ height: `${(m.schools / maxSchools) * 100}%` }} title={`${m.schools} établissements`} />
-                      <div className="flex-1 bg-blue-100 rounded-t" style={{ height: `${(m.subs / maxSubs) * 100}%` }} title={`${m.subs} abonnements`} />
-                    </div>
-                    <p className="text-[10px] text-slate-400 capitalize">{m.label}</p>
-                  </div>
-                ))}
-              </div>
-              <div className="flex items-center gap-4 mt-4 text-[11px] text-slate-500">
-                <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-emerald-100 rounded-sm" /> Établissements référencés</span>
-                <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-blue-100 rounded-sm" /> Abonnements créés</span>
-              </div>
-            </>
+            <PlatformGrowthChart months={months} />
           )}
         </div>
       </div>
