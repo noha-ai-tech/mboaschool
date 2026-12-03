@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Fraunces } from "next/font/google";
 import { supabase } from "@/lib/supabase";
-import { ArrowRight, Eye, EyeOff, Lock } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
 import { AuthBranding } from "@/components/auth/AuthBranding";
 import { getWeakPasswordSignInMessage } from "@/lib/auth/passwordSecurity";
 import { SiteHeader, SiteHeaderSpacer } from "@/components/layout/SiteHeader";
@@ -12,9 +12,6 @@ import { AnnouncementTicker } from "@/components/hero/AnnouncementTicker";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { useSiteTickerItems } from "@/lib/useSiteTickerItems";
 
-// Typographie de marque (skill ecoles237-design-system) — Fraunces pour le
-// titre éditorial, Plus Jakarta Sans (police globale du site, voir
-// src/app/layout.tsx) pour tout le reste.
 const fraunces = Fraunces({
   subsets: ["latin"],
   style: ["normal"],
@@ -29,9 +26,7 @@ export default function ConnexionPage() {
   const [showPwd, setShowPwd] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [weakPasswordNotice, setWeakPasswordNotice] = useState<string | null>(
-    null
-  );
+  const [weakPasswordNotice, setWeakPasswordNotice] = useState<string | null>(null);
   const [authenticatedDestination, setAuthenticatedDestination] = useState("");
 
   async function handleSubmit(e: React.FormEvent) {
@@ -57,19 +52,10 @@ export default function ConnexionPage() {
     if (profile?.role === "platform_admin") {
       destination = "/dashboard/admin";
     } else if (profile?.role === "teacher") {
-      // MOBILE-01 — la nouvelle route "Aujourd'hui" mobile-first remplace
-      // /enseignant/mon-espace comme destination d'atterrissage ; seule
-      // cette chaîne change, le mécanisme de navigation (window.location.href
-      // ci-dessous) reste strictement celui du correctif AUTH P0.
       destination = "/enseignant";
     } else {
-      // AMÉLIORATION 1 — même logique d'accès que le dashboard/SchoolContext
-      // (src/app/api/establishments/accessible, déjà utilisé par
-      // src/lib/school/SchoolContext.tsx) : un compte sans établissement lié
-      // (ni propriétaire, ni membre du staff) est envoyé vers le formulaire de
-      // liaison/inscription plutôt que sur un dashboard vide. En cas d'échec
-      // de la vérification, on ne bloque jamais la connexion : repli sur le
-      // dashboard existant.
+      // Keep the existing school-access check so accounts without an attached
+      // school continue to the claim flow instead of an empty dashboard.
       let hasSchool = true;
       try {
         const accessRes = await fetch("/api/establishments/accessible", {
@@ -81,14 +67,11 @@ export default function ConnexionPage() {
           hasSchool = (payload.establishments?.length ?? 0) > 0;
         }
       } catch {
-        // Repli sûr : ne pas empêcher l'accès au dashboard sur un problème réseau.
+        // Network errors do not block a valid sign-in.
       }
       destination = hasSchool ? "/dashboard/ecole" : "/revendiquer";
     }
 
-    // PRO-05.3 — un mot de passe signalé faible par Supabase Auth n'empêche
-    // jamais la connexion (déjà authentifié), mais affiche un avertissement
-    // non bloquant avant de poursuivre vers la destination résolue ci-dessus.
     const passwordNotice = getWeakPasswordSignInMessage(data.weakPassword);
     if (passwordNotice) {
       setWeakPasswordNotice(passwordNotice);
@@ -97,146 +80,148 @@ export default function ConnexionPage() {
       return;
     }
 
-    // HOTFIX — router.push() here was observed in production (never in
-    // local dev) resolving and returning with no error, yet the visible
-    // URL/page never actually changed: the user stayed stuck on the login
-    // form indefinitely despite a fully successful sign-in. Reproduced
-    // reliably against a local production build (`next build && next
-    // start`), never against `next dev` — consistent with a client-router
-    // navigation race specific to production's more aggressive route
-    // prefetching (the header's own "Mon espace" link starts prefetching
-    // /dashboard the moment auth state updates mid-submit, competing with
-    // this push). A hard navigation sidesteps the whole failure class
-    // deterministically and also guarantees the server sees the fresh
-    // session cookie on the very first request to the destination.
+    // A hard navigation makes the fresh Supabase session cookie available on
+    // the first protected request after sign-in.
     window.location.href = destination;
   }
 
   return (
-    <div className={`min-h-screen bg-[#FBF6F2] flex flex-col ${fraunces.variable}`}>
+    <div className={`flex min-h-screen flex-col bg-[#F3F4EF] ${fraunces.variable}`}>
       <SiteHeader />
       <SiteHeaderSpacer />
       <AnnouncementTicker items={tickerItems} />
 
-      <div className="flex-1 flex flex-col lg:flex-row">
-        <AuthBranding />
+      <main className="relative isolate flex-1 overflow-hidden bg-[radial-gradient(ellipse_at_78%_12%,rgba(188,229,207,0.56),transparent_33%),radial-gradient(ellipse_at_8%_90%,rgba(7,155,101,0.12),transparent_30%),linear-gradient(135deg,#F3F4EF_0%,#EAF2EC_52%,#F7F8F4_100%)] px-4 py-5 sm:px-6 sm:py-7 lg:px-8 lg:py-8">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-20 h-80 w-80 rounded-full bg-white/70 blur-3xl" />
+        <div className="relative mx-auto flex w-full max-w-[1480px] flex-col gap-5 lg:min-h-[640px] lg:flex-row lg:items-stretch lg:gap-7">
+          <AuthBranding />
 
-        {/* Panel connexion — fond crème de marque, large surface épurée */}
-        <div className="flex-1 flex flex-col items-center justify-center px-6 py-10 lg:py-12 bg-[#FBF6F2]">
-          <div className="w-full max-w-[400px]">
-            <div className="mb-7">
-              <h1 className="font-[family-name:var(--font-fraunces)] text-3xl font-semibold text-[#132019] mb-1.5">
-                Connexion
-              </h1>
-              <p className="text-[#5A695F] text-sm">
-                Accédez à votre espace Écoles237.
-              </p>
-            </div>
-
-            {weakPasswordNotice ? (
-              <div
-                role="status"
-                className="mb-6 rounded-[10px] border border-amber-200 bg-amber-50 px-4 py-4 text-sm text-amber-900"
-              >
-                <p className="font-semibold">Mot de passe à renforcer</p>
-                <p className="mt-1 leading-relaxed">{weakPasswordNotice}</p>
-                <button
-                  type="button"
-                  onClick={() => { window.location.href = authenticatedDestination; }}
-                  className="mt-4 inline-flex items-center gap-2 font-bold text-amber-950 underline underline-offset-4"
-                >
-                  Continuer vers mon espace <ArrowRight size={14} />
-                </button>
-              </div>
-            ) : null}
-
-            {error && !weakPasswordNotice && (
-              <div className="bg-red-50 border border-red-200 text-red-700 rounded-[10px] px-4 py-3 text-sm font-medium mb-6">
-                {error}
-              </div>
-            )}
-
-            {!weakPasswordNotice ? (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label htmlFor="email" className="block text-xs font-semibold text-[#5A695F] uppercase tracking-wider mb-2">
-                    Adresse e-mail
-                  </label>
-                  <input
-                    id="email"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="votre@email.com"
-                    className="w-full h-[52px] border border-[#E7E0D7] rounded-xl px-4 text-sm bg-white text-[#132019] placeholder:text-[#5A695F]/70 outline-none focus:border-[#1F8A5D] transition-colors duration-base"
-                  />
+          <section className="flex flex-1 items-center justify-center rounded-[28px] border border-white/80 bg-white/65 px-5 py-8 shadow-[0_28px_80px_-42px_rgba(20,35,30,0.32)] backdrop-blur-2xl sm:px-9 sm:py-10 lg:rounded-[34px] lg:px-10">
+            <div className="w-full max-w-[440px]">
+              <div className="mb-8">
+                <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#079B65]/15 bg-[#079B65]/[0.07] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.13em] text-[#08794F]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#079B65] shadow-[0_0_0_4px_rgba(7,155,101,0.12)]" />
+                  Espace sécurisé
                 </div>
+                <h1 className="font-[family-name:var(--font-fraunces)] text-[2.35rem] font-semibold leading-tight tracking-[-0.03em] text-[#14231E] sm:text-[2.75rem]">
+                  Heureux de vous retrouver.
+                </h1>
+                <p className="mt-3 max-w-[370px] text-sm leading-6 text-[#52645B] sm:text-base">
+                  Connectez-vous pour retrouver l’espace de votre établissement.
+                </p>
+              </div>
 
-                <div>
-                  <label htmlFor="password" className="block text-xs font-semibold text-[#5A695F] uppercase tracking-wider mb-2">
-                    Mot de passe
-                  </label>
-                  <div className="relative">
-                    <input
-                      id="password"
-                      type={showPwd ? "text" : "password"}
-                      required
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full h-[52px] border border-[#E7E0D7] rounded-xl px-4 pr-11 text-sm bg-white text-[#132019] placeholder:text-[#5A695F]/70 outline-none focus:border-[#1F8A5D] transition-colors duration-base"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPwd(!showPwd)}
-                      aria-label={showPwd ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#5A695F] hover:text-[#132019]"
-                    >
-                      {showPwd ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
+              {weakPasswordNotice ? (
+                <div role="status" className="mb-6 rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-4 text-sm text-amber-950 shadow-sm">
+                  <p className="font-semibold">Mot de passe à renforcer</p>
+                  <p className="mt-1 leading-relaxed">{weakPasswordNotice}</p>
+                  <button
+                    type="button"
+                    onClick={() => { window.location.href = authenticatedDestination; }}
+                    className="mt-4 inline-flex items-center gap-2 font-bold underline underline-offset-4"
+                  >
+                    Continuer vers mon espace <ArrowRight size={14} />
+                  </button>
+                </div>
+              ) : null}
+
+              {error && !weakPasswordNotice && (
+                <div role="alert" className="mb-6 rounded-2xl border border-rose-200 bg-rose-50/90 px-4 py-3 text-sm font-medium text-rose-800">
+                  {error}
+                </div>
+              )}
+
+              {!weakPasswordNotice ? (
+                <form onSubmit={handleSubmit} className="space-y-5">
+                  <div>
+                    <label htmlFor="email" className="mb-2 block text-xs font-bold uppercase tracking-[0.1em] text-[#52645B]">
+                      Adresse e-mail
+                    </label>
+                    <div className="relative">
+                      <Mail size={18} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#779087]" />
+                      <input
+                        id="email"
+                        type="email"
+                        autoComplete="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="votre@email.com"
+                        className="h-[58px] w-full rounded-2xl border border-[#D9E5DC] bg-white/80 pl-12 pr-4 text-sm text-[#14231E] shadow-[inset_0_1px_2px_rgba(20,35,30,0.03)] outline-none transition duration-200 placeholder:text-[#85968D] hover:border-[#B6D5C2] focus:border-[#079B65] focus:bg-white focus:ring-4 focus:ring-[#079B65]/10"
+                      />
+                    </div>
                   </div>
-                </div>
 
-                <div className="flex justify-end">
-                  <Link href="/auth/mot-de-passe-oublie" className="text-xs font-semibold text-[#1F8A5D] hover:opacity-80 transition-opacity duration-base">
-                    Mot de passe oublié ?
-                  </Link>
-                </div>
+                  <div>
+                    <div className="mb-2 flex items-center justify-between gap-3">
+                      <label htmlFor="password" className="block text-xs font-bold uppercase tracking-[0.1em] text-[#52645B]">
+                        Mot de passe
+                      </label>
+                      <Link href="/auth/mot-de-passe-oublie" className="text-xs font-semibold text-[#08794F] transition hover:text-[#065F3D] hover:underline hover:underline-offset-4">
+                        Mot de passe oublié ?
+                      </Link>
+                    </div>
+                    <div className="relative">
+                      <Lock size={18} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#779087]" />
+                      <input
+                        id="password"
+                        type={showPwd ? "text" : "password"}
+                        autoComplete="current-password"
+                        required
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Saisissez votre mot de passe"
+                        className="h-[58px] w-full rounded-2xl border border-[#D9E5DC] bg-white/80 pl-12 pr-12 text-sm text-[#14231E] shadow-[inset_0_1px_2px_rgba(20,35,30,0.03)] outline-none transition duration-200 placeholder:text-[#85968D] hover:border-[#B6D5C2] focus:border-[#079B65] focus:bg-white focus:ring-4 focus:ring-[#079B65]/10"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPwd(!showPwd)}
+                        aria-label={showPwd ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                        className="absolute right-3.5 top-1/2 -translate-y-1/2 rounded-lg p-2 text-[#70847A] transition hover:bg-[#EAF2EC] hover:text-[#14231E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#079B65]"
+                      >
+                        {showPwd ? <EyeOff size={17} /> : <Eye size={17} />}
+                      </button>
+                    </div>
+                  </div>
 
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full h-[52px] rounded-xl bg-[#F2AE1F] text-[#0B3B2E] font-bold text-sm hover:bg-[#D6941A] hover:-translate-y-0.5 transition-all duration-base disabled:opacity-50 flex items-center justify-center gap-2"
-                >
-                  {loading ? (
-                    <>
-                      <span className="w-4 h-4 border-2 border-[#0B3B2E]/30 border-t-[#0B3B2E] rounded-full animate-spin" />
-                      Connexion…
-                    </>
-                  ) : (
-                    <>Se connecter <ArrowRight size={15} /></>
-                  )}
-                </button>
-              </form>
-            ) : null}
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="group mt-2 flex h-[58px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#079B65] to-[#08794F] text-sm font-bold text-white shadow-[0_14px_28px_-12px_rgba(7,155,101,0.72)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_32px_-12px_rgba(7,155,101,0.65)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#079B65] disabled:cursor-wait disabled:opacity-60"
+                  >
+                    {loading ? (
+                      <>
+                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/35 border-t-white" />
+                        Connexion en cours…
+                      </>
+                    ) : (
+                      <>Se connecter <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" /></>
+                    )}
+                  </button>
+                </form>
+              ) : null}
 
-            <div className="mt-5">
+              <div className="my-7 flex items-center gap-4" aria-hidden="true">
+                <span className="h-px flex-1 bg-[#DDE7DF]" />
+                <span className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#82928A]">Première visite ?</span>
+                <span className="h-px flex-1 bg-[#DDE7DF]" />
+              </div>
+
               <Link
                 href="/auth/inscription"
-                className="w-full h-[48px] flex items-center justify-center rounded-xl border border-[#E7E0D7] text-[#5A695F] text-sm font-semibold hover:border-[#5A695F] hover:text-[#132019] transition-colors duration-base"
+                className="flex h-[54px] w-full items-center justify-center rounded-2xl border border-[#BDD7C5] bg-white/50 text-sm font-bold text-[#176143] transition duration-200 hover:border-[#079B65] hover:bg-white hover:shadow-[0_8px_20px_-14px_rgba(20,35,30,0.35)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#079B65]"
               >
-                Créer un compte
+                Créer un compte établissement
               </Link>
-            </div>
 
-            <p className="mt-6 flex items-center justify-center gap-1.5 text-xs text-[#5A695F]">
-              <Lock size={12} aria-hidden="true" />
-              Accès sécurisé à votre espace Écoles237.
-            </p>
-          </div>
+              <p className="mt-7 flex items-center justify-center gap-2 text-xs text-[#64776D]">
+                <ShieldCheck size={15} className="text-[#079B65]" aria-hidden="true" />
+                Vos accès restent protégés et confidentiels.
+              </p>
+            </div>
+          </section>
         </div>
-      </div>
+      </main>
       <SiteFooter />
     </div>
   );
